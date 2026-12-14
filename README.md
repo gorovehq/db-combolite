@@ -21,10 +21,16 @@ This umbrella repository organizes combolite into modular components managed as 
 | Component | Path | Description |
 |---|---|---|
 | **Core Engine** | [`combolite-core/`](combolite-core/) | C99 database engine, public headers (`include/combolite/`), specification (`docs/spec/`), developer documentation, and core unit/crash tests. Fully functional CPU-only fallback. |
+| **Serving Layer** | [`combolite-serve/`](combolite-serve/) | Optional **C11 concurrent serving layer** above the embeddable core (ADR-0010 / ADR-0012): a stdlib (`<threads.h>`) worker pool with a synchronous submit (SV1) and a non-blocking completion API (SV2, `cdbs_future`), consuming core as a commit-pinned submodule at its concurrent profile. The core stays serverless/embeddable; the serving layer is **opt-in** for host/concurrent deployments (and is the seam for the JEV metrics ingest + the forthcoming async Python binding). |
 | **Hardware Accelerator** | [`combolite-accelerator/`](combolite-accelerator/) | Optional CUDA and Vulkan hardware acceleration library (`combolite_accel`) for high-throughput vector and sorting operations. |
 | **Combolite Studio** | [`combolite-studio/`](combolite-studio/) | Native GTK 4 / libadwaita desktop workbench and CMBQL query runner. |
 | **Demo Application** | [`combolite-demo/`](combolite-demo/) | **GutenFree Diet**: ncurses e-reader and ingest pipeline exercising every data model against Project Gutenberg books. |
 | **Test Framework** | [`combolite-tests/`](combolite-tests/) | Unified test framework (vendored Unity, CMake helpers, and runner scripts). |
+
+> **Note:** `combolite-serve` is currently a sibling working-tree module, **not yet a registered
+> submodule** of this umbrella (a fresh umbrella clone will not pull it) — clone it alongside from
+> [`gorovehq/combolite-serve`](https://github.com/gorovehq/combolite-serve). Registering it as a
+> submodule is tracked in [db-combolite#4](https://github.com/gorovehq/db-combolite/issues/4).
 
 ---
 
