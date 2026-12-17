@@ -29,3 +29,6 @@
 [submodule "combolite-tests"]
 	path = combolite-tests
 	url = https://github.com/gorovehq/combolite-tests.git
+[submodule "combolite-serve"]
+	path = combolite-serve
+	url = https://github.com/gorovehq/combolite-serve.git
