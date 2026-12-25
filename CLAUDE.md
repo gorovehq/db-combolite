@@ -18,6 +18,7 @@ All commands run from the repository root using CMake presets:
 
 ```sh
 git submodule update --init --recursive --depth 1     # once per checkout or worktree
+./scripts/install-hooks.sh                            # once per checkout: enable the pre-push submodule-sync gate
 cmake --preset core-both-debug                        # configure (Debug: ASan and UBSan on, CUDA and Vulkan accelerators)
 cmake --build --preset core-both-debug -j             # build library and tests
 ctest --preset core-both-debug -j4                    # run full test suite (67 tests)
@@ -46,7 +47,7 @@ The demo and studio have their own presets: see `combolite-demo/README.md` and `
 - **Commit and merge only when the user asks.** Merging into `main` is the user's decision.
 - **Merges into `main` use `--no-ff`,** so every branch shows up in the history as a single unit.
 - **Keep merged branches.** Don't delete them; they are the audit trail of how development happened.
-- **Submodule-pointer sync is a mandatory step, not optional (deterministic gate).** After a first-party `combolite-*` submodule's `main` advances, bump the umbrella pointer to match — the umbrella must not drift behind its submodule mains. `scripts/check-submodule-sync.sh` enforces it fail-closed (umbrella pointer == each submodule's `origin/main`; vendored `third-party/*` excluded; `--self-test` proves it goes red). Run it before pushing umbrella `main` (db-combolite#25).
+- **Submodule-pointer sync is a mandatory step, not optional (deterministic gate).** After a first-party `combolite-*` submodule's `main` advances, bump the umbrella pointer to match — the umbrella must not drift behind its submodule mains. `scripts/check-submodule-sync.sh` enforces it fail-closed (umbrella pointer == each submodule's `origin/main`; vendored `third-party/*` excluded; `--self-test` proves it goes red). The `.githooks/pre-push` hook runs it automatically on every push once you've run `scripts/install-hooks.sh` once (bypass: `git push --no-verify`) (db-combolite#25).
 - **No AI attribution in commits.** Don't add `Co-Authored-By: Claude` trailers or similar lines to commit messages or PR descriptions. Attribution lives only in `ATTRIBUTIONS.md` at the repo root. Add each new third-party dependency to the table there.
 
 ## Code rules

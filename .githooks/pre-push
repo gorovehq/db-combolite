@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+#
+# Umbrella pre-push hook: the submodule-sync gate.
+#
+# Blocks a push when any first-party combolite-* submodule pointer committed on the
+# branch being pushed has drifted from that submodule's origin/main -- i.e. a
+# submodule main advanced but the umbrella pointer was not bumped. Keeping the
+# umbrella in sync is a mandatory, deterministic pipeline step (CLAUDE.md,
+# db-combolite#25); this catches an owed bump before it reaches the remote.
+#
+# Uses --no-fetch (fast, offline-safe): it compares against the origin/main refs
+# already in each submodule, so it catches drift you already have locally. The
+# authoritative, fetching check is the bump workflow + any CI running
+# scripts/check-submodule-sync.sh without --no-fetch.
+#
+# Bypass (use sparingly): git push --no-verify
+# Enable: scripts/install-hooks.sh  (sets core.hooksPath=.githooks)
+#
+# git passes <remote-name> <remote-url> as $1/$2 and the ref list on stdin; this
+# gate is push-wide (it guards the committed pointers), so neither is needed.
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+gate="$root/scripts/check-submodule-sync.sh"
+
+if [ ! -x "$gate" ]; then
+    # Gate missing/not executable: fail closed -- do not silently allow a push the
+    # gate was meant to guard.
+    echo "pre-push: $gate not found or not executable (fail-closed)." >&2
+    exit 1
+fi
+
+if ! "$gate" --no-fetch; then
+    echo "" >&2
+    echo "pre-push BLOCKED: umbrella submodule pointer(s) drift from origin/main." >&2
+    echo "  Fix: open the owed submodule-pointer bump (see the DRIFT line above)," >&2
+    echo "  or override with 'git push --no-verify' if you know why." >&2
+    exit 1
+fi
+
+exit 0
