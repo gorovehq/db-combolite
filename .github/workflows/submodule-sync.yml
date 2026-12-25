@@ -1,0 +1,38 @@
+# Deterministic submodule-sync gate (db-combolite#25): fails the build if any
+# first-party combolite-* submodule pointer committed on the umbrella has drifted
+# from that submodule's origin/main. This is the CI arm of the same gate that
+# scripts/check-submodule-sync.sh (local) and .githooks/pre-push (local) enforce --
+# keeping the umbrella in sync with its submodule mains is a mandatory step.
+#
+# All combolite-* submodule repos are public, so the default GITHUB_TOKEN can read
+# them -- no extra secret needed.
+name: submodule-sync
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: submodule-sync-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout umbrella + first-party submodules
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          submodules: true # top-level only; nested third-party not needed (gate skips them)
+          fetch-depth: 1
+
+      - name: Fetch each submodule's origin/main
+        run: git submodule foreach 'git fetch -q origin main || true'
+
+      - name: Run submodule-sync gate
+        run: ./scripts/check-submodule-sync.sh --no-fetch
