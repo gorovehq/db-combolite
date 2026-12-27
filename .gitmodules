@@ -32,3 +32,6 @@
 [submodule "combolite-serve"]
 	path = combolite-serve
 	url = https://github.com/gorovehq/combolite-serve.git
+[submodule "combolite-selfdoc"]
+	path = combolite-selfdoc
+	url = https://github.com/gorovehq/combolite-selfdoc.git
