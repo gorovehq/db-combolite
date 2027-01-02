@@ -35,3 +35,6 @@
 [submodule "combolite-selfdoc"]
 	path = combolite-selfdoc
 	url = https://github.com/gorovehq/combolite-selfdoc.git
+[submodule "combolite-memory"]
+	path = combolite-memory
+	url = https://github.com/gorovehq/combolite-memory.git
